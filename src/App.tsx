@@ -4,26 +4,30 @@ import {
   fetchWeatherByCoords,
   fetchWeatherByCity,
   getDailyForecast,
+  DailyForecast,
 } from "./api/weatherApi";
 import { SearchBar } from "./components/SearchBar";
-import { DailyForecast } from "./components/DailyForecast";
+import { DailyForecastComponent } from "./components/DailyForecast";
 import "./App.css";
 
-function App() {
+function App(): JSX.Element {
   const { location, error: geoError, loading: geoLoading } = useGeolocation();
-  const [forecast, setForecast] = useState(null);
+  const [forecast, setForecast] = useState<DailyForecast[] | null>(null);
   const [cityName, setCityName] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
 
   // Load weather on geolocation success
   useEffect(() => {
     if (location && !forecast) {
       loadWeatherByLocation(location.latitude, location.longitude);
     }
-  }, [location]);
+  }, [location, forecast]);
 
-  const loadWeatherByLocation = async (lat, lon) => {
+  const loadWeatherByLocation = async (
+    lat: number,
+    lon: number,
+  ): Promise<void> => {
     setLoading(true);
     setError(null);
     try {
@@ -32,13 +36,15 @@ function App() {
       setForecast(dailyForecasts);
       setCityName(data.city.name);
     } catch (err) {
-      setError(err.message);
+      const _errorMessage =
+        err instanceof Error ? err.message : "Unknown error";
+      setError(_errorMessage);
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCitySearch = async (city) => {
+  const handleCitySearch = async (city: string): Promise<void> => {
     setLoading(true);
     setError(null);
     try {
@@ -46,7 +52,7 @@ function App() {
       const dailyForecasts = getDailyForecast(data.list);
       setForecast(dailyForecasts);
       setCityName(data.city.name);
-    } catch (err) {
+    } catch {
       setError(
         `Unable to find weather for "${city}". Please check the spelling and try again.`,
       );
@@ -76,7 +82,9 @@ function App() {
         )}
         {loading && <div className="loading">Loading weather data...</div>}
 
-        {forecast && <DailyForecast forecasts={forecast} cityName={cityName} />}
+        {forecast && (
+          <DailyForecastComponent forecasts={forecast} cityName={cityName} />
+        )}
 
         {!forecast && !loading && !geoLoading && (
           <div className="info-message">

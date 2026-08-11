@@ -1,7 +1,16 @@
+import { ForecastItem } from "../api/weatherApi";
 import "./HourlyDetails.css";
 
-export const HourlyDetails = ({ dailyForecasts, onClose }) => {
-  const getWeatherIcon = (iconCode) => {
+export interface HourlyDetailsProps {
+  dailyForecasts: ForecastItem[];
+  onClose: () => void;
+}
+
+export const HourlyDetails: React.FC<HourlyDetailsProps> = ({
+  dailyForecasts,
+  onClose,
+}) => {
+  const getWeatherIcon = (iconCode: string): string => {
     return `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
   };
 

@@ -1,8 +1,19 @@
 import { useState, useEffect } from "react";
 
-export const useGeolocation = () => {
-  const [location, setLocation] = useState(null);
-  const [error, setError] = useState(null);
+export interface GeolocationCoordinates {
+  latitude: number;
+  longitude: number;
+}
+
+export interface UseGeolocationReturn {
+  location: GeolocationCoordinates | null;
+  error: string | null;
+  loading: boolean;
+}
+
+export const useGeolocation = (): UseGeolocationReturn => {
+  const [location, setLocation] = useState<GeolocationCoordinates | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -12,7 +23,7 @@ export const useGeolocation = () => {
       return;
     }
 
-    const successHandler = (position) => {
+    const successHandler = (position: GeolocationPosition): void => {
       setLocation({
         latitude: position.coords.latitude,
         longitude: position.coords.longitude,
@@ -21,7 +32,7 @@ export const useGeolocation = () => {
       setLoading(false);
     };
 
-    const errorHandler = (error) => {
+    const errorHandler = (error: GeolocationPositionError): void => {
       setError(`Geolocation error: ${error.message}`);
       setLoading(false);
     };

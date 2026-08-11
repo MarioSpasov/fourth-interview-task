@@ -1,7 +1,18 @@
+import { DailyForecast } from "../api/weatherApi";
 import "./ForecastCard.css";
 
-export const ForecastCard = ({ forecast, onClick, isSelected }) => {
-  const getWeatherIcon = (iconCode) => {
+export interface ForecastCardProps {
+  forecast: DailyForecast;
+  onClick: () => void;
+  isSelected: boolean;
+}
+
+export const ForecastCard: React.FC<ForecastCardProps> = ({
+  forecast,
+  onClick,
+  isSelected,
+}) => {
+  const getWeatherIcon = (iconCode: string): string => {
     return `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
   };
 

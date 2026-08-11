@@ -17,7 +17,9 @@ describe("SearchBar Component", () => {
     const mockOnSearch = vi.fn(() => Promise.resolve());
     render(<SearchBar onSearch={mockOnSearch} />);
 
-    const input = screen.getByPlaceholderText("Search for a city...");
+    const input = screen.getByPlaceholderText(
+      "Search for a city...",
+    ) as HTMLInputElement;
     const button = screen.getByRole("button", { name: "Search" });
 
     fireEvent.change(input, { target: { value: "London" } });
@@ -40,7 +42,9 @@ describe("SearchBar Component", () => {
     const mockOnSearch = vi.fn(() => Promise.resolve());
     render(<SearchBar onSearch={mockOnSearch} />);
 
-    const input = screen.getByPlaceholderText("Search for a city...");
+    const input = screen.getByPlaceholderText(
+      "Search for a city...",
+    ) as HTMLInputElement;
     const button = screen.getByRole("button", { name: "Search" });
 
     fireEvent.change(input, { target: { value: "Paris" } });
@@ -56,7 +60,9 @@ describe("SearchBar Component", () => {
     const mockOnSearch = vi.fn(() => new Promise((r) => setTimeout(r, 100)));
     render(<SearchBar onSearch={mockOnSearch} />);
 
-    const input = screen.getByPlaceholderText("Search for a city...");
+    const input = screen.getByPlaceholderText(
+      "Search for a city...",
+    ) as HTMLInputElement;
     const button = screen.getByRole("button", { name: "Search" });
 
     fireEvent.change(input, { target: { value: "Berlin" } });

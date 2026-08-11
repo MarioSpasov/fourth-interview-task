@@ -1,17 +1,26 @@
 import { useState } from "react";
+import { DailyForecast } from "../api/weatherApi";
 import { ForecastCard } from "./ForecastCard";
 import { HourlyDetails } from "./HourlyDetails";
 import "./DailyForecast.css";
 
-export const DailyForecast = ({ forecasts, cityName }) => {
-  const [selectedDay, setSelectedDay] = useState(null);
+export interface DailyForecastProps {
+  forecasts: DailyForecast[];
+  cityName: string;
+}
+
+export const DailyForecastComponent: React.FC<DailyForecastProps> = ({
+  forecasts,
+  cityName,
+}) => {
+  const [selectedDay, setSelectedDay] = useState<DailyForecast | null>(null);
   const [showHourly, setShowHourly] = useState(false);
 
   if (!forecasts || forecasts.length === 0) {
     return <div className="forecast-container">No forecast data available</div>;
   }
 
-  const handleSelectDay = (forecast) => {
+  const handleSelectDay = (forecast: DailyForecast): void => {
     setSelectedDay(forecast);
     setShowHourly(true);
   };

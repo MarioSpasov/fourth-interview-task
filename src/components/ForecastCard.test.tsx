@@ -1,8 +1,9 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ForecastCard } from "../components/ForecastCard";
+import { DailyForecast } from "../api/weatherApi";
 
-const mockForecast = {
+const mockForecast: DailyForecast = {
   date: "08/24/2023",
   minTemp: 20,
   maxTemp: 28,
@@ -38,7 +39,9 @@ describe("ForecastCard Component", () => {
       />,
     );
 
-    const card = screen.getByText("08/24/2023").closest(".forecast-card");
+    const card = screen
+      .getByText("08/24/2023")
+      .closest(".forecast-card") as HTMLElement;
     fireEvent.click(card);
 
     expect(mockOnClick).toHaveBeenCalled();
@@ -68,7 +71,7 @@ describe("ForecastCard Component", () => {
       />,
     );
 
-    const icon = screen.getByAltText("Clear");
+    const icon = screen.getByAltText("Clear") as HTMLImageElement;
     expect(icon.src).toContain("01d");
   });
 
@@ -84,7 +87,7 @@ describe("ForecastCard Component", () => {
 
     const temperatures = container.querySelector(".temperature");
     expect(temperatures).toBeInTheDocument();
-    expect(temperatures.querySelector(".max")).toHaveTextContent("28°");
-    expect(temperatures.querySelector(".min")).toHaveTextContent("20°");
+    expect(temperatures?.querySelector(".max")).toHaveTextContent("28°");
+    expect(temperatures?.querySelector(".min")).toHaveTextContent("20°");
   });
 });
