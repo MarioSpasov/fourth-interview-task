@@ -1,122 +1,95 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState, useEffect } from "react";
+import { useGeolocation } from "./hooks/useGeolocation";
+import {
+  fetchWeatherByCoords,
+  fetchWeatherByCity,
+  getDailyForecast,
+} from "./api/weatherApi";
+import { SearchBar } from "./components/SearchBar";
+import { DailyForecast } from "./components/DailyForecast";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { location, error: geoError, loading: geoLoading } = useGeolocation();
+  const [forecast, setForecast] = useState(null);
+  const [cityName, setCityName] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  // Load weather on geolocation success
+  useEffect(() => {
+    if (location && !forecast) {
+      loadWeatherByLocation(location.latitude, location.longitude);
+    }
+  }, [location]);
+
+  const loadWeatherByLocation = async (lat, lon) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await fetchWeatherByCoords(lat, lon);
+      const dailyForecasts = getDailyForecast(data.list);
+      setForecast(dailyForecasts);
+      setCityName(data.city.name);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleCitySearch = async (city) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await fetchWeatherByCity(city);
+      const dailyForecasts = getDailyForecast(data.list);
+      setForecast(dailyForecasts);
+      setCityName(data.city.name);
+    } catch (err) {
+      setError(
+        `Unable to find weather for "${city}". Please check the spelling and try again.`,
+      );
+      setForecast(null);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="app">
+      <header className="app-header">
+        <h1>Weather Forecast</h1>
+        <p className="subtitle">5-Day Forecast</p>
+      </header>
 
-      <div className="ticks"></div>
+      <main className="app-main">
+        <SearchBar onSearch={handleCitySearch} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {error && <div className="error-message">{error}</div>}
+        {geoError && !forecast && (
+          <div className="warning-message">Note: {geoError}</div>
+        )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        {geoLoading && !forecast && (
+          <div className="loading">Getting your location...</div>
+        )}
+        {loading && <div className="loading">Loading weather data...</div>}
+
+        {forecast && <DailyForecast forecasts={forecast} cityName={cityName} />}
+
+        {!forecast && !loading && !geoLoading && (
+          <div className="info-message">
+            Search for a city or enable geolocation to see the forecast
+          </div>
+        )}
+      </main>
+
+      <footer className="app-footer">
+        <p>Weather data provided by OpenWeatherMap</p>
+      </footer>
+    </div>
+  );
 }
 
-export default App
+export default App;
