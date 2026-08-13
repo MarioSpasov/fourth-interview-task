@@ -3,11 +3,13 @@ import "./HourlyDetails.css";
 
 export interface HourlyDetailsProps {
   dailyForecasts: ForecastItem[];
+  timezoneOffsetSeconds?: number;
   onClose: () => void;
 }
 
 export const HourlyDetails: React.FC<HourlyDetailsProps> = ({
   dailyForecasts,
+  timezoneOffsetSeconds = 0,
   onClose,
 }) => {
   const getWeatherIcon = (iconCode: string): string => {
@@ -25,12 +27,17 @@ export const HourlyDetails: React.FC<HourlyDetailsProps> = ({
         </div>
         <div className="hourly-list">
           {dailyForecasts.map((forecast, idx) => {
-            const date = new Date(forecast.dt * 1000);
+            const localTs = (forecast.dt + timezoneOffsetSeconds) * 1000;
+            const date = new Date(localTs);
             const time = date.toLocaleTimeString("en-US", {
               hour: "2-digit",
               minute: "2-digit",
               hour12: true,
             });
+
+            const popPercent = Math.round((forecast.pop || 0) * 100);
+            const precip = forecast.rain?.["3h"] ?? forecast.snow?.["3h"] ?? 0;
+            const gust = forecast.wind?.gust;
 
             return (
               <div key={idx} className="hourly-item">
@@ -46,6 +53,13 @@ export const HourlyDetails: React.FC<HourlyDetailsProps> = ({
                   </span>
                   <span className="condition">{forecast.weather[0].main}</span>
                   <span className="humidity">💧 {forecast.main.humidity}%</span>
+                  {popPercent > 0 && (
+                    <span className="pop">🌧 {popPercent}%</span>
+                  )}
+                  {precip > 0 && <span className="precip">{precip} mm</span>}
+                  {gust !== undefined && (
+                    <span className="gust">💨 {gust} m/s</span>
+                  )}
                 </div>
               </div>
             );

@@ -16,6 +16,10 @@ export const ForecastCard: React.FC<ForecastCardProps> = ({
     return `https://openweathermap.org/img/wn/${iconCode}@2x.png`;
   };
 
+  const maxPopPercent = Math.round(
+    Math.max(...forecast.forecasts.map((f) => f.pop || 0)) * 100,
+  );
+
   return (
     <div
       className={`forecast-card ${isSelected ? "selected" : ""}`}
@@ -32,6 +36,9 @@ export const ForecastCard: React.FC<ForecastCardProps> = ({
         <span className="max">{Math.round(forecast.maxTemp)}°</span>
         <span className="min">{Math.round(forecast.minTemp)}°</span>
       </div>
+      {maxPopPercent > 0 && (
+        <div className="pop-badge">🌧 {maxPopPercent}%</div>
+      )}
     </div>
   );
 };

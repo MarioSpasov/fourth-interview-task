@@ -43,6 +43,7 @@ export const DailyForecastComponent: React.FC<DailyForecastProps> = ({
       {showHourly && selectedDay && (
         <HourlyDetails
           dailyForecasts={selectedDay.forecasts}
+          timezoneOffsetSeconds={selectedDay.timezoneOffsetSeconds}
           onClose={() => setShowHourly(false)}
         />
       )}

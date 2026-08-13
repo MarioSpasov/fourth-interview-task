@@ -32,7 +32,10 @@ function App(): JSX.Element {
     setError(null);
     try {
       const data = await fetchWeatherByCoords(lat, lon);
-      const dailyForecasts = getDailyForecast(data.list);
+      const dailyForecasts = getDailyForecast(
+        data.list,
+        data.city.timezone || 0,
+      );
       setForecast(dailyForecasts);
       setCityName(data.city.name);
     } catch (err) {
@@ -49,13 +52,18 @@ function App(): JSX.Element {
     setError(null);
     try {
       const data = await fetchWeatherByCity(city);
-      const dailyForecasts = getDailyForecast(data.list);
+      const dailyForecasts = getDailyForecast(
+        data.list,
+        data.city.timezone || 0,
+      );
       setForecast(dailyForecasts);
       setCityName(data.city.name);
     } catch {
-      setError(
-        `Unable to find weather for "${city}". Please check the spelling and try again.`,
-      );
+      const _errorMessage =
+        'Unable to find weather for "' +
+        city +
+        '". Please check the spelling and try again.';
+      setError(_errorMessage);
       setForecast(null);
     } finally {
       setLoading(false);

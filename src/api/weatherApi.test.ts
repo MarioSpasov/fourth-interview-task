@@ -148,5 +148,36 @@ describe("weatherApi utilities", () => {
       const daily = getDailyForecast(manyDays);
       expect(daily.length).toBeLessThanOrEqual(5);
     });
+
+    it("respects timezone offset when grouping days", () => {
+      // Create a forecast at UTC 2023-08-24 23:00 which should become 08/25 with +2h offset
+      const dtLateUtc = Date.UTC(2023, 7, 24, 23, 0, 0) / 1000;
+
+      const tzForecasts: ForecastItem[] = [
+        {
+          dt: dtLateUtc,
+          main: {
+            temp: 20,
+            feels_like: 20,
+            temp_min: 19,
+            temp_max: 21,
+            pressure: 1010,
+            humidity: 50,
+          },
+          weather: [
+            { id: 800, main: "Clear", description: "clear sky", icon: "01d" },
+          ],
+          clouds: { all: 0 },
+          wind: { speed: 3, deg: 180 },
+          visibility: 10000,
+          pop: 0,
+          sys: { pod: "d" },
+        },
+      ];
+
+      const daily = getDailyForecast(tzForecasts, 2 * 3600); // +2 hours
+      expect(daily.length).toBe(1);
+      expect(daily[0].date).toBe("08/25/2023");
+    });
   });
 });

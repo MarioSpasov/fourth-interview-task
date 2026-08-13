@@ -8,6 +8,9 @@ export interface WeatherMain {
   temp_max: number;
   pressure: number;
   humidity: number;
+  sea_level?: number;
+  grnd_level?: number;
+  temp_kf?: number;
 }
 
 export interface WeatherDescription {
@@ -19,14 +22,16 @@ export interface WeatherDescription {
 
 export interface ForecastItem {
   dt: number;
+  dt_txt?: string;
   main: WeatherMain;
   weather: WeatherDescription[];
   clouds: { all: number };
-  wind: { speed: number; deg: number };
+  wind: { speed: number; deg: number; gust?: number };
   visibility: number;
   pop: number;
   sys: { pod: string };
-  rain?: { "3h": number };
+  rain?: { "1h"?: number; "3h"?: number };
+  snow?: { "1h"?: number; "3h"?: number };
 }
 
 export interface City {
@@ -41,8 +46,8 @@ export interface City {
 }
 
 export interface WeatherResponse {
-  cod: string;
-  message: number;
+  cod: string | number;
+  message: number | string;
   cnt: number;
   list: ForecastItem[];
   city: City;
@@ -55,6 +60,7 @@ export interface DailyForecast {
   description: string;
   forecasts: ForecastItem[];
   icon: string;
+  timezoneOffsetSeconds?: number;
 }
 
 export interface GroupedForecasts {
@@ -80,7 +86,14 @@ export const fetchWeatherByCoords = async (
     return response.data;
   } catch (error) {
     const axiosError = error as AxiosError;
-    throw new Error(`Failed to fetch weather: ${axiosError.message}`);
+    const status = axiosError.response?.status;
+    const data = axiosError.response?.data as any;
+    const apiMsg = data?.message || data?.cod || undefined;
+    throw new Error(
+      `Failed to fetch weather${status ? ` (HTTP ${status})` : ""}: ${
+        apiMsg || axiosError.message
+      }`,
+    );
   }
 };
 
@@ -98,17 +111,27 @@ export const fetchWeatherByCity = async (
     return response.data;
   } catch (error) {
     const axiosError = error as AxiosError;
-    throw new Error(`Failed to fetch weather for city: ${axiosError.message}`);
+    const status = axiosError.response?.status;
+    const data = axiosError.response?.data as any;
+    const apiMsg = data?.message || data?.cod || undefined;
+    throw new Error(
+      `Failed to fetch weather for city${status ? ` (HTTP ${status})` : ""}: ${
+        apiMsg || axiosError.message
+      }`,
+    );
   }
 };
 
 export const groupForecastByDay = (
   forecastList: ForecastItem[],
+  timezoneOffsetSeconds = 0, // seconds offset from UTC provided by API in `city.timezone`
 ): GroupedForecasts => {
   const grouped: GroupedForecasts = {};
 
   forecastList.forEach((item) => {
-    const date = new Date(item.dt * 1000);
+    // Apply city's timezone offset when converting dt to local date
+    const localTs = (item.dt + timezoneOffsetSeconds) * 1000;
+    const date = new Date(localTs);
     const day = date.toLocaleDateString("en-US", {
       year: "numeric",
       month: "2-digit",
@@ -126,8 +149,9 @@ export const groupForecastByDay = (
 
 export const getDailyForecast = (
   forecastList: ForecastItem[],
+  timezoneOffsetSeconds = 0,
 ): DailyForecast[] => {
-  const grouped = groupForecastByDay(forecastList);
+  const grouped = groupForecastByDay(forecastList, timezoneOffsetSeconds);
 
   return Object.entries(grouped)
     .slice(0, 5)
@@ -154,6 +178,7 @@ export const getDailyForecast = (
         description: mostCommon,
         forecasts,
         icon: forecasts[0].weather[0].icon,
+        timezoneOffsetSeconds,
       };
     });
 };
